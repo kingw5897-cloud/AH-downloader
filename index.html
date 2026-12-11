@@ -1,0 +1,36 @@
+
+name: Build AH Downloader APK
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: unzip -q AHDownloader.zip
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.7
+
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon
+        working-directory: AHDownloader
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AH-Downloader-APK
+          path: AHDownloader/app/build/outputs/apk/debug/*.apk
